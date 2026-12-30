@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Mail\Template\TransportBuilder">
+        <plugin name="kramkit_smtp_template_scope" type="KramKit\Smtp\Plugin\TemplateScope" sortOrder="40"/>
+        <plugin name="kramkit_smtp_history_template" type="KramKit\Smtp\Plugin\HistoryTemplate" sortOrder="35"/>
+        <plugin name="kramkit_smtp_outbox_transport" type="KramKit\Smtp\Plugin\OutboxTransportBuilder" sortOrder="45"/>
+    </type>
+    <type name="Magento\Email\Model\Transport">
+        <plugin name="kramkit_smtp_route" type="KramKit\Smtp\Plugin\RouteMessage" sortOrder="50"/>
+    </type>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_smtp_check" xsi:type="object">KramKit\Smtp\Console\Check</item>
+                <item name="kramkit_smtp_outbox" xsi:type="object">KramKit\Smtp\Console\Outbox</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Mail\TransportInterface">
+        <plugin name="kramkit_smtp_guard" type="KramKit\Smtp\Plugin\Guard" sortOrder="-100"/>
+    </type>
+    <type name="Magento\Config\Model\Config">
+        <plugin name="kramkit_smtp_scope" type="KramKit\Smtp\Plugin\ValidateConfig"/>
+    </type>
+    <type name="Magento\Config\Model\Config\Importer">
+        <plugin name="kramkit_smtp_import" type="KramKit\Smtp\Plugin\ValidateConfig"/>
+    </type>
+    <type name="Magento\Config\Console\Command\ConfigSet\ProcessorFacade">
+        <plugin name="kramkit_smtp_lock" type="KramKit\Smtp\Plugin\ValidateConfig"/>
+    </type>
+    <type name="KramKit\EmailTemplates\Model\Delivery\Recorder">
+        <plugin name="kramkit_smtp_studio_send" type="KramKit\Smtp\Plugin\HistoryStudioSend"/>
+    </type>
+    <type name="KramKit\EmailTemplates\Model\Delivery\Repository">
+        <plugin name="kramkit_smtp_studio_repository" type="KramKit\Smtp\Plugin\HistoryStudioRepository"/>
+    </type>
+    <preference for="KramKit\Smtp\Model\Outbox\DispatcherInterface" type="KramKit\Smtp\Model\Outbox\SalesDispatcher"/>
+    <type name="Magento\Sales\Model\Order\Email\Sender\OrderSender">
+        <plugin name="kramkit_smtp_outbox" type="KramKit\Smtp\Plugin\OutboxSales" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Email\Sender\InvoiceSender">
+        <plugin name="kramkit_smtp_outbox" type="KramKit\Smtp\Plugin\OutboxSales" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Email\Sender\ShipmentSender">
+        <plugin name="kramkit_smtp_outbox" type="KramKit\Smtp\Plugin\OutboxSales" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Email\Sender\CreditmemoSender">
+        <plugin name="kramkit_smtp_outbox" type="KramKit\Smtp\Plugin\OutboxSales" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Email\SenderBuilder">
+        <plugin name="kramkit_smtp_outbox_builder" type="KramKit\Smtp\Plugin\OutboxSenderBuilder" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Model\ResourceModel\EntityAbstract">
+        <plugin name="kramkit_smtp_outbox_flags" type="KramKit\Smtp\Plugin\OutboxSalesFlags" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Invoice\Sender\EmailSender">
+        <plugin name="kramkit_smtp_outbox_api" type="KramKit\Smtp\Plugin\OutboxSalesApi" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Shipment\Sender\EmailSender">
+        <plugin name="kramkit_smtp_outbox_api" type="KramKit\Smtp\Plugin\OutboxSalesApi" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Model\Order\Creditmemo\Sender\EmailSender">
+        <plugin name="kramkit_smtp_outbox_api" type="KramKit\Smtp\Plugin\OutboxSalesApi" sortOrder="5"/>
+    </type>
+</config>

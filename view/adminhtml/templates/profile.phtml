@@ -1,0 +1,76 @@
+<?php
+/** @var \KramKit\Smtp\Block\Adminhtml\Onboarding $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$profiles = $block->profiles->summaries();
+$recipes = $block->recipes->all();
+?>
+<p><?= $escaper->escapeHtml(__('Each save encrypts the entire profile and replaces its previous credentials. Deployment profiles are read-only.')) ?></p>
+<?php if ($profiles): ?>
+    <table class="data-grid">
+        <thead><tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Name')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Current revision')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Last changed (UTC)')) ?></th>
+        </tr></thead>
+        <tbody>
+        <?php foreach ($profiles as $profile): ?>
+            <tr>
+                <td><?= $escaper->escapeHtml($profile['profile_key']) ?></td>
+                <td><?= (int) $profile['revision'] ?></td>
+                <td><?= $escaper->escapeHtml($profile['updated_at']) ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
+<form method="post" autocomplete="off" action="<?= $escaper->escapeUrl($block->getUrl('*/*/save')) ?>"
+      data-mage-init='{"KramKit_Smtp/js/profile":{}}'>
+    <?= $block->getBlockHtml('formkey') ?>
+    <fieldset class="admin__fieldset">
+        <legend class="admin__legend"><?= $escaper->escapeHtml(__('Create or replace a revision')) ?></legend>
+        <p><label for="smtp-key"><?= $escaper->escapeHtml(__('Profile name')) ?></label>
+            <input class="admin__control-text" id="smtp-key" name="key" pattern="admin_[a-z][a-z0-9_-]{0,41}" required placeholder="admin_orders"/>
+            <label for="smtp-revision"><?= $escaper->escapeHtml(__('Revision to replace (0 for new)')) ?></label>
+            <input class="admin__control-text" id="smtp-revision" name="revision" type="number" min="0" value="0" required/></p>
+        <p><label for="smtp-recipe"><?= $escaper->escapeHtml(__('Provider')) ?></label>
+            <select class="admin__control-select" id="smtp-recipe" name="recipe">
+                <?php foreach ($recipes as $key => [$label, $host, $help]): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($key) ?>" data-help="<?= $escaper->escapeHtmlAttr($help) ?>"
+                            data-host="<?= $escaper->escapeHtmlAttr($host) ?>"><?= $escaper->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select></p>
+        <p data-role="recipe" role="status"></p>
+        <p data-role="custom">
+            <label for="smtp-host"><?= $escaper->escapeHtml(__('Approved custom host')) ?></label>
+            <select id="smtp-host" name="host" class="admin__control-select">
+                <?php foreach ($block->recipes->customHosts() as $host): ?>
+                    <option><?= $escaper->escapeHtml($host) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <label for="smtp-port"><?= $escaper->escapeHtml(__('Port and encryption')) ?></label>
+            <select id="smtp-port" name="port" class="admin__control-select">
+                <option value="587">587 · STARTTLS</option><option value="465"><?= $escaper->escapeHtml(__('465 · Implicit TLS')) ?></option>
+                <option value="2525">2525 · STARTTLS</option>
+            </select>
+        </p>
+        <p><label for="smtp-auth"><?= $escaper->escapeHtml(__('Authentication')) ?></label>
+            <select id="smtp-auth" name="auth" class="admin__control-select">
+                <option value="plain">PLAIN</option><option value="login">LOGIN</option>
+            </select></p>
+        <p><label for="smtp-user"><?= $escaper->escapeHtml(__('SMTP username')) ?></label>
+            <input class="admin__control-text" id="smtp-user" name="username" maxlength="320" required autocomplete="off"/></p>
+        <p><label for="smtp-pass"><?= $escaper->escapeHtml(__('New SMTP password or provider key')) ?></label>
+            <input class="admin__control-text" id="smtp-pass" name="password" type="password" maxlength="4096" required autocomplete="new-password"/></p>
+        <fieldset>
+            <legend><?= $escaper->escapeHtml(__('Allowed store views')) ?></legend>
+            <?php foreach ($block->stores() as $store): ?>
+                <p><label><input type="checkbox" name="stores[]" value="<?= $escaper->escapeHtmlAttr($store->getCode()) ?>"/>
+                    <?= $escaper->escapeHtml($store->getName() . ' · ' . $store->getCode()) ?></label></p>
+            <?php endforeach; ?>
+        </fieldset>
+        <button type="submit" class="action-primary"><?= $escaper->escapeHtml(__('Save encrypted profile')) ?></button>
+        <?php if ($block->can('config')): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('kramkit_smtp/route/index')) ?>"><?= $escaper->escapeHtml(__('Review store routes')) ?></a>
+        <?php endif; ?>
+    </fieldset>
+</form>

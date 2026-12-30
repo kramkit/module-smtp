@@ -1,0 +1,252 @@
+<?php
+/** @var \KramKit\Smtp\Block\Adminhtml\History\Timeline $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$timeline = $block->timeline();
+$settings = $block->settings();
+$stores = $timeline['stores'];
+$order = $timeline['order'];
+$views = $block->views();
+$key = $block->getFormKey();
+$filterUrl = $block->getUrl('*/*/filter');
+?>
+<div class="kk-smtp-history">
+    <?php if (!$stores): ?>
+        <p><?= $escaper->escapeHtml(__('No store views are available to this role.')) ?></p>
+    <?php else: ?>
+        <form class="kk-smtp-history-filters" action="<?= $escaper->escapeUrl($filterUrl) ?>" method="post">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+            <div class="kk-smtp-history-fields">
+                <label><?= $escaper->escapeHtml(__('Store view')) ?>
+                    <select class="admin__control-select" name="store_id">
+                        <option value=""><?= $escaper->escapeHtml(__('All permitted store views')) ?></option>
+                        <?php foreach ($stores as $id => $name): ?>
+                            <option value="<?= (int) $id ?>" <?= (string) ($settings['store_id'] ?? '') === (string) $id ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($name) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Transport or provider status')) ?>
+                    <select class="admin__control-select" name="status">
+                        <option value=""><?= $escaper->escapeHtml(__('Any status')) ?></option>
+                        <?php foreach ($block->statuses() as $value): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>" <?= ($settings['status'] ?? '') === $value ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($block->label($value)) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Template class')) ?>
+                    <select class="admin__control-select" name="template_class">
+                        <option value=""><?= $escaper->escapeHtml(__('Any template class')) ?></option>
+                        <?php foreach ($block->classes() as $value): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>" <?= ($settings['template_class'] ?? '') === $value ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($block->label($value)) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label><?= $escaper->escapeHtml(__('Submission reference')) ?>
+                    <input class="admin__control-text" name="submission_id" maxlength="64"
+                           value="<?= $escaper->escapeHtmlAttr($settings['submission_id'] ?? '') ?>">
+                </label>
+                <?php if ($block->showOrderLookup()): ?>
+                    <label><?= $escaper->escapeHtml(__('Order number in selected store')) ?>
+                        <input class="admin__control-text" name="order_number" maxlength="50"
+                               value="<?= $escaper->escapeHtmlAttr($settings['order_number'] ?? '') ?>">
+                    </label>
+                <?php endif; ?>
+                <?php if ($block->showRecipientLookup()): ?>
+                    <label><?= $escaper->escapeHtml(__('Exact email address in selected store')) ?>
+                        <input class="admin__control-text" name="recipient" maxlength="320" autocomplete="off"
+                               autocapitalize="off" spellcheck="false" inputmode="email">
+                    </label>
+                <?php endif; ?>
+                <label><?= $escaper->escapeHtml(__('From date (UTC)')) ?>
+                    <input class="admin__control-text" type="date" name="date_from"
+                           value="<?= $escaper->escapeHtmlAttr($settings['date_from'] ?? '') ?>">
+                </label>
+                <label><?= $escaper->escapeHtml(__('Through date (UTC)')) ?>
+                    <input class="admin__control-text" type="date" name="date_to"
+                           value="<?= $escaper->escapeHtmlAttr($settings['date_to'] ?? '') ?>">
+                </label>
+            </div>
+            <div class="kk-smtp-history-actions">
+                <button class="action-primary" name="intent" value="apply"><?= $escaper->escapeHtml(__('Apply filters')) ?></button>
+                <button class="action-secondary" name="intent" value="clear"><?= $escaper->escapeHtml(__('Clear filters')) ?></button>
+                <?php if (isset($settings['recipient_key'])): ?>
+                    <span><?= $escaper->escapeHtml(__('Exact recipient filter is active.')) ?></span>
+                <?php endif; ?>
+            </div>
+        </form>
+
+        <div class="kk-smtp-history-actions kk-smtp-history-tools">
+            <form action="<?= $escaper->escapeUrl($filterUrl) ?>" method="post">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                <label><?= $escaper->escapeHtml(__('View name')) ?>
+                    <input class="admin__control-text" name="view_name" maxlength="48" required>
+                </label>
+                <button class="action-secondary" name="intent" value="save"><?= $escaper->escapeHtml(__('Save view')) ?></button>
+            </form>
+            <?php if ($views): ?>
+                <form action="<?= $escaper->escapeUrl($filterUrl) ?>" method="post">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                    <label><?= $escaper->escapeHtml(__('Saved view')) ?>
+                        <select class="admin__control-select" name="view_name">
+                            <?php foreach ($views as $view): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($view) ?>"><?= $escaper->escapeHtml($view) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                    <button class="action-secondary" name="intent" value="load"><?= $escaper->escapeHtml(__('Load')) ?></button>
+                    <button class="action-secondary" name="intent" value="remove"><?= $escaper->escapeHtml(__('Remove')) ?></button>
+                </form>
+            <?php endif; ?>
+            <?php if ($block->mayExport() && !$timeline['error']): ?>
+                <form action="<?= $escaper->escapeUrl($block->getUrl('*/*/export')) ?>" method="post">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                    <button class="action-secondary"><?= $escaper->escapeHtml(__('Export latest %1 matching observations', 1000)) ?></button>
+                </form>
+            <?php endif; ?>
+            <?php if ($block->mayPurge()): ?>
+                <form action="<?= $escaper->escapeUrl($block->getUrl('*/*/purge')) ?>" method="post">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                    <button class="action-secondary"><?= $escaper->escapeHtml(__('Clear expired observations')) ?></button>
+                </form>
+            <?php endif; ?>
+        </div>
+        <p class="kk-smtp-history-note"><?= $escaper->escapeHtml(__('Saved views keep store, status, template class, and UTC dates.')) ?></p>
+
+        <details class="kk-smtp-history-legend">
+            <summary><?= $escaper->escapeHtml(__('Status legend')) ?></summary>
+            <dl>
+                <dt><?= $escaper->escapeHtml(__('No send observed')) ?></dt>
+                <dd><?= $escaper->escapeHtml(__('There is no transport observation in the retained history for this order.')) ?></dd>
+                <dt><?= $escaper->escapeHtml(__('Suppressed')) ?></dt>
+                <dd><?= $escaper->escapeHtml(__('The store or environment policy prevented submission to the normal route.')) ?></dd>
+                <dt><?= $escaper->escapeHtml(__('Pending')) ?></dt>
+                <dd><?= $escaper->escapeHtml(__('Magento has marked the sales email for sending and has yet to record it as sent.')) ?></dd>
+                <dt><?= $escaper->escapeHtml(__('Acceptance uncertain')) ?></dt>
+                <dd><?= $escaper->escapeHtml(__('The transport could not confirm the receiving server’s decision.')) ?></dd>
+                <dt><?= $escaper->escapeHtml(__('Accepted by receiving server')) ?></dt>
+                <dd><?= $escaper->escapeHtml(__('An SMTP acknowledgement confirms handoff. Inbox placement remains unknown.')) ?></dd>
+                <dt><?= $escaper->escapeHtml(__('Provider reported a bounce')) ?></dt>
+                <dd><?= $escaper->escapeHtml(__('At least one recipient bounced. The original transport observation remains visible.')) ?></dd>
+            </dl>
+        </details>
+
+        <?php if ($timeline['error']): ?>
+            <p class="message message-error" role="alert"><?= $escaper->escapeHtml($timeline['error']) ?></p>
+        <?php elseif ($order): ?>
+            <h2><?= $escaper->escapeHtml(__('Order %1', $order['increment_id'])) ?></h2>
+            <?php if ($timeline['events']): ?>
+                <h3><?= $escaper->escapeHtml(__('Recent sales outbox events')) ?></h3>
+                <ul>
+                    <?php foreach ($timeline['events'] as $event): ?>
+                        <li><?= $escaper->escapeHtml(__('%1 UTC · %2 · %3', gmdate('Y-m-d H:i:s', (int) $event['updated_at']),
+                            $block->label($event['kind']), $block->outboxAdvice($event['state']))) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+            <p><a href="<?= $escaper->escapeUrl($block->getUrl('sales/order/view', ['order_id' => (int) $order['entity_id']])) ?>">
+                <?= $escaper->escapeHtml(__('View order')) ?>
+            </a></p>
+        <?php endif; ?>
+
+        <?php if ($timeline['rows']): ?>
+            <div class="admin__data-grid-wrap kk-smtp-history-table" tabindex="0" role="region"
+                 aria-label="<?= $escaper->escapeHtmlAttr(__('Delivery observations')) ?>">
+                <table class="data-grid">
+                    <caption><?= $escaper->escapeHtml(__('Delivery observations')) ?></caption>
+                    <thead><tr>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Observed (UTC)')) ?></th>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Store and template')) ?></th>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Submission and transport')) ?></th>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Evidence and next action')) ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($timeline['rows'] as $row): ?>
+                        <?php
+                        $outcome = $block->outcome($row);
+                        $orderId = (int) ($row['order_id'] ?? 0);
+                        ?>
+                        <tr>
+                            <td><?= $escaper->escapeHtml(gmdate('Y-m-d H:i:s', (int) $row['observed_at'])) ?></td>
+                            <td>
+                                <?= $escaper->escapeHtml($stores[(int) $row['store_id']]) ?><br>
+                                <?= $escaper->escapeHtml($block->label($row['template_class'])) ?>
+                                <?php if (isset($timeline['orders'][$orderId])): ?>
+                                    <br><a href="<?= $escaper->escapeUrl($block->getUrl('sales/order/view', ['order_id' => $orderId])) ?>">
+                                        <?= $escaper->escapeHtml(__('Order %1', $timeline['orders'][$orderId])) ?>
+                                    </a>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <code><?= $escaper->escapeHtml($row['submission_id']) ?></code><br>
+                                <?= $escaper->escapeHtml($block->label($row['relay_role'])) ?>
+                                · <?= $escaper->escapeHtml($block->label($row['status'])) ?><br>
+                                <?= $escaper->escapeHtml($block->label($row['stage'])) ?>
+                                <?php if ($row['smtp_code'] !== null): ?>
+                                    · <?= $escaper->escapeHtml(__('SMTP %1', (int) $row['smtp_code'])) ?>
+                                <?php endif; ?>
+                                · <?= $escaper->escapeHtml(__('%1 ms', (int) $row['elapsed_ms'])) ?>
+                            </td>
+                            <td>
+                                <strong><?= $escaper->escapeHtml($block->label($outcome)) ?></strong>
+                                <?php if ($row['receipts']): ?>
+                                    <ul class="kk-smtp-history-receipts">
+                                        <?php foreach ($row['receipts'] as $receipt): ?>
+                                            <li><?= $escaper->escapeHtml(__('%1: %2 (%3 UTC)',
+                                                $block->providerName($receipt['provider']), $block->label($receipt['status']),
+                                                gmdate('Y-m-d H:i:s', (int) $receipt['observed_at']))) ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                <?php elseif ($row['studio_linked']): ?>
+                                    <p><?= $escaper->escapeHtml(__('Linked to an Email Studio submission.')) ?></p>
+                                <?php endif; ?>
+                                <p><?= $escaper->escapeHtml($block->nextAction($outcome)) ?></p>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php elseif (!$timeline['error']): ?>
+            <?php if ($order && $timeline['events'] && !$timeline['order_filtered']): ?>
+                <p><?= $escaper->escapeHtml(__('No matching transport observation. Review the sales outbox events above.')) ?></p>
+            <?php elseif ($order && !$timeline['order_filtered'] && !$timeline['older']): ?>
+                <p><strong><?= $escaper->escapeHtml(__('No send observed')) ?></strong></p>
+                <p><?= $escaper->escapeHtml((int) $order['send_email'] === 1 && (int) $order['email_sent'] !== 1
+                    ? __('Pending in Magento. Check the Sales email job before deciding on recovery.')
+                    : __('Check the Sales email settings and the originating event. Earlier observations may have expired.')) ?></p>
+            <?php else: ?>
+                <p><?= $escaper->escapeHtml(__('No transport observations match this view.')) ?></p>
+            <?php endif; ?>
+        <?php endif; ?>
+        <?php if ($timeline['older'] || $timeline['next'] !== null): ?>
+            <nav class="kk-smtp-history-actions" aria-label="<?= $escaper->escapeHtmlAttr(__('Timeline pages')) ?>">
+                <?php if ($timeline['older']): ?>
+                    <a class="action-secondary" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>">
+                        <?= $escaper->escapeHtml(__('Latest observations')) ?>
+                    </a>
+                <?php endif; ?>
+                <?php if ($timeline['next'] !== null): ?>
+                    <a class="action-secondary" href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['before' => $timeline['next']])) ?>">
+                        <?= $escaper->escapeHtml(__('Older observations')) ?>
+                    </a>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
+        <?php if ($timeline['unlinked']): ?>
+            <h2><?= $escaper->escapeHtml(__('Latest provider receipts without a linked SMTP attempt')) ?></h2>
+            <p><?= $escaper->escapeHtml(__('Email Studio verified these receipts. Review the provider and confirm which transport handled the send.')) ?></p>
+            <ul>
+                <?php foreach ($timeline['unlinked'] as $receipt): ?>
+                    <li><?= $escaper->escapeHtml(__('%1 · %2 · %3 · %4 UTC', $stores[(int) $receipt['store_id']],
+                        $block->providerName($receipt['provider']), $block->label($receipt['status']),
+                        gmdate('Y-m-d H:i:s', (int) $receipt['observed_at']))) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>

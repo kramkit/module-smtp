@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <kramkit_smtp>
+            <routing>
+                <enabled>0</enabled>
+                <log_success>0</log_success>
+            </routing>
+            <history>
+                <enabled>1</enabled>
+                <retention_days>30</retention_days>
+                <recipient_lookup>0</recipient_lookup>
+                <link_sales>0</link_sales>
+            </history>
+            <outbox>
+                <enabled>0</enabled>
+                <provider_limit>60</provider_limit>
+            </outbox>
+        </kramkit_smtp>
+    </default>
+</config>
