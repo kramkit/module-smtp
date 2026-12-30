@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-rc.2 · 2026-12-30
+
+Compatibility candidate for Magento Open Source 2.4.8-p5.
+
+- Admit Magento 2.4.8 mail components and patched Symfony Mailer and Mime 6.4 alongside the 7.4 line.
+- Require verified TLS before sending authentication commands or a message on both Symfony lines. Preserve TLS certificate checks and temporary SMTP failure handling.
+- Keep the production acceptance checks for live providers and merchant workflows open.
+
 ## 1.0.0-rc.1 · 2026-12-28
 
 Local release candidate. Public release and live provider acceptance remain pending.

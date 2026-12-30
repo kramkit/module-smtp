@@ -1,10 +1,14 @@
-# Verification for 1.0.0-rc.1
+# Verification for 1.0.0-rc.2
 
-This local evaluation build targets Magento Open Source 2.4.9 and Symfony Mailer and Mime 7.4.27. Use the [Adobe platform requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) when choosing an application environment. PHP 8.5.3 was used for the main integration checks. A supplementary run on PHP 8.4.18 does not extend the platform support matrix. The isolated installation used MySQL 8.4 and an existing OpenSearch 2.12 service. Repeat the complete acceptance on the supported OpenSearch 3 stack before production.
+Use the applicable security patches for Magento Open Source and its Symfony dependencies. The new Composer constraints allow the patched Symfony Mailer and Mime 6.4 series used by Magento Open Source 2.4.8-p5 and the patched 7.4 series used by Magento Open Source 2.4.9. Keep Composer security checks enabled. Use the [Adobe platform requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) when choosing the runtime.
+
+## Earlier 1.0.0-rc.1 evaluation
+
+The earlier evaluation build targeted Magento Open Source 2.4.9 and Symfony Mailer and Mime 7.4.27. Use the [Adobe platform requirements](https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements) when choosing an application environment. PHP 8.5.3 was used for the main integration checks. A supplementary run on PHP 8.4.18 does not extend the platform support matrix. The isolated installation used MySQL 8.4 and an existing OpenSearch 2.12 service. Repeat the complete acceptance on the supported OpenSearch 3 stack before production.
 
 ## Reproduce the automated checks
 
-Run the following in an isolated Magento root with development dependencies and the module installed in app/code. The wire tests need Bash, OpenSSL CLI and Python 3. They create a temporary certificate authority and an IPv4 loopback listener. No mailbox or provider credentials are used.
+Run the following in an isolated Magento root with development dependencies. For Composer installations, use `vendor/kramkit/module-smtp` for the module path. The wire tests need Bash, OpenSSL CLI and Python 3. They create a temporary certificate authority and an IPv4 loopback listener. No mailbox or provider credentials are used.
 
 ```sh
 module=app/code/KramKit/Smtp
