@@ -1,6 +1,6 @@
 # KramKit SMTP & Email Delivery
 
-**1.0.0-rc.1 · Local release candidate for Magento Open Source 2.4.9**
+**1.0.0-rc.2 · Composer compatibility candidate for Magento Open Source**
 
 Choose a relay per store view, check the connection without sending mail and trace a missing order confirmation. An optional sales outbox can recover when the relay reports a temporary failure. A lost final reply requires a provider check before any new submission.
 
@@ -16,7 +16,7 @@ Read [verification and limitations](docs/Verification.md) and the [changelog](CH
 ## Install on an isolated test store
 
 1. Confirm the dependencies in `composer.json` against the installed application. Use a disposable Magento instance with outbound mail restricted to test relays. Check other transport plugins, environmental mail restrictions and the existing Magento route before enabling this module.
-2. Extract the contents of the local archive to `app/code/KramKit/Smtp/`. Confirm that `registration.php` is directly inside this directory.
+2. Install with `composer require kramkit/module-smtp:1.0.0-rc.2`. For archive installation, use `app/code/KramKit/Smtp/` and confirm that `registration.php` is directly inside this directory.
 3. Run the following commands from the Magento root using the filesystem owner. Compile and deploy static content as appropriate for the installation mode.
 
 ```sh
@@ -28,7 +28,7 @@ bin/magento cache:clean config compiled_config layout block_html
 bin/magento kramkit:smtp:check
 ```
 
-Use the Magento-supported runtime for your exact release. The candidate uses Symfony Mailer and Mime 7.4, OpenSSL, cURL, JSON and mbstring. Magento cron runs outbox processing and bounded cleanup. Use shared database locks and sessions in multi-node installations. The schema adds twelve tables. Keep Magento encryption keys and the database backup in protected storage.
+Use the Magento-supported runtime for your exact release. The candidate uses Symfony Mailer and Mime 6.4.53 or 7.4.27 and later compatible patches, OpenSSL, cURL, JSON and mbstring. Match the Symfony line to your Magento release and keep Composer security checks enabled. Magento cron runs outbox processing and bounded cleanup. Use shared database locks and sessions in multi-node installations. The schema adds twelve tables. Keep Magento encryption keys and the database backup in protected storage.
 
 For an upgrade from 0.1.0-alpha.1, back up the database, configuration and keys. Preserve existing deployment profiles. Replace the module directory, run the installation commands and restart long-running consumers. Recheck inherited scopes before resuming sends. History records minimal evidence by default for managed submissions. Recipient search and sales linking require explicit opt-in. Review privileges for each new Admin tool.
 
