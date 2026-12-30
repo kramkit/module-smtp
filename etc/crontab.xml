@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="kramkit_smtp_history_prune" instance="KramKit\Smtp\Cron\HistoryPrune" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="kramkit_smtp_outbox" instance="KramKit\Smtp\Cron\Outbox" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="kramkit_smtp_test_prune" instance="KramKit\Smtp\Model\Onboarding\TestDelivery" method="prune">
+            <schedule>11 * * * *</schedule>
+        </job>
+    </group>
+</config>

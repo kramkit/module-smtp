@@ -1,0 +1,109 @@
+<?php
+/** @var \KramKit\Smtp\Block\Adminhtml\Outbox\Overview $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$mode = $block->mode();
+$destination = $block->getUrl('*/*/update');
+$token = $block->formToken();
+?>
+<div class="admin__page-section">
+    <p><?= $escaper->escapeHtml(__('Current mode: %1', $mode)) ?></p>
+    <form method="post" action="<?= $escaper->escapeUrl($destination) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($token) ?>"/>
+        <button type="submit" name="mode" value="running" <?= $mode === 'running' ? 'disabled' : '' ?>>
+            <?= $escaper->escapeHtml(__('Run outbox')) ?>
+        </button>
+        <button type="submit" name="mode" value="paused" <?= $mode === 'paused' ? 'disabled' : '' ?>>
+            <?= $escaper->escapeHtml(__('Pause workers')) ?>
+        </button>
+        <button type="submit" name="mode" value="draining" <?= $mode === 'draining' ? 'disabled' : '' ?>>
+            <?= $escaper->escapeHtml(__('Drain existing events')) ?>
+        </button>
+        <button type="submit" name="mode" value="off" <?= $mode === 'off' ? 'disabled' : '' ?>>
+            <?= $escaper->escapeHtml(__('Turn off outbox')) ?>
+        </button>
+    </form>
+</div>
+<div class="admin__page-section">
+    <h2><?= $escaper->escapeHtml(__('Recent Events')) ?></h2>
+    <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Filter events by status')) ?>">
+        <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index')) ?>"><?= $escaper->escapeHtml(__('All')) ?></a>
+        <?php foreach ($block->counts() as $state => $total): ?>
+            <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['state' => $state])) ?>">
+                <?= $escaper->escapeHtml(__('%1 (%2)', $state, $total)) ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <?php foreach ([__('Event'), __('Type'), __('Store ID'), __('State'), __('Reason'), __('Action')] as $label): ?>
+                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+            <?php endforeach; ?>
+        </tr>
+        </thead>
+        <tbody>
+        <?php foreach ($block->events() as $event): ?>
+            <tr>
+                <td><a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['event' => $event['event_id']])) ?>">
+                    <?= $escaper->escapeHtml($event['event_id']) ?>
+                </a></td>
+                <td><?= $escaper->escapeHtml($event['kind']) ?></td>
+                <td><?= $escaper->escapeHtml($event['store_id']) ?></td>
+                <td><?= $escaper->escapeHtml($event['state']) ?></td>
+                <td><?= $escaper->escapeHtml($event['reason']) ?></td>
+                <td>
+                    <?php if (in_array($event['state'], ['pending', 'dead'], true)): ?>
+                        <form method="post" action="<?= $escaper->escapeUrl($destination) ?>">
+                            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($token) ?>"/>
+                            <input type="hidden" name="event_id" value="<?= $escaper->escapeHtmlAttr($event['event_id']) ?>"/>
+                            <button name="decision" value="cancel" type="submit">
+                                <?= $escaper->escapeHtml(__('Cancel event')) ?>
+                            </button>
+                        </form>
+                    <?php elseif ($event['state'] === 'uncertain' && (int) $event['event_id'] === $block->eventId()): ?>
+                        <form method="post" action="<?= $escaper->escapeUrl($destination) ?>">
+                            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($token) ?>"/>
+                            <input type="hidden" name="event_id" value="<?= $escaper->escapeHtmlAttr($event['event_id']) ?>"/>
+                            <label>
+                                <input type="checkbox" name="provider_confirmed" value="1" required/>
+                                <?= $escaper->escapeHtml(__('I verified the result using provider evidence.')) ?>
+                            </label>
+                            <button name="decision" value="confirm-accepted" type="submit">
+                                <?= $escaper->escapeHtml(__('Confirm acceptance')) ?>
+                            </button>
+                            <button name="decision" value="confirm-not-accepted" type="submit">
+                                <?= $escaper->escapeHtml(__('Confirm non-acceptance')) ?>
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+</div>
+<?php if ($block->eventId()): ?>
+    <div class="admin__page-section">
+        <h2><?= $escaper->escapeHtml(__('Attempts for Event %1', $block->eventId())) ?></h2>
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <?php foreach ([__('Submission ID'), __('Relay'), __('Status'), __('Stage'), __('SMTP Code')] as $label): ?>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+                <?php endforeach; ?>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($block->attempts() as $attempt): ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($attempt['submission_id']) ?></td>
+                    <td><?= $escaper->escapeHtml($attempt['relay_role']) ?></td>
+                    <td><?= $escaper->escapeHtml($attempt['status']) ?></td>
+                    <td><?= $escaper->escapeHtml($attempt['stage']) ?></td>
+                    <td><?= $escaper->escapeHtml($attempt['smtp_code'] ?? '') ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>

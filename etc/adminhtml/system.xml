@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="kramkit" translate="label" sortOrder="510"><label>KramKit</label></tab>
+        <section id="kramkit_smtp" translate="label" sortOrder="165" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>SMTP &amp; Email Delivery</label>
+            <tab>kramkit</tab>
+            <resource>KramKit_Smtp::config</resource>
+            <group id="routing" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Outgoing mail</label>
+                <comment>Choose saved profiles for this scope. Check each store view under Stores &gt; SMTP Routes before enabling routing. Magento's Disable Email Communications setting always takes priority.</comment>
+                <field id="enabled" type="select" translate="label comment" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Route email through KramKit</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When disabled, Magento keeps its existing transport. When enabled, invalid profiles stop submission.</comment>
+                </field>
+                <field id="primary" type="select" translate="label comment" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Primary relay</label>
+                    <source_model>KramKit\Smtp\Model\Config\Profiles</source_model>
+                    <comment>Select a deployment profile from app/etc/env.php or an encrypted profile saved under Stores &gt; SMTP Profiles.</comment>
+                </field>
+                <field id="standby" type="select" translate="label comment" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Standby relay</label>
+                    <source_model>KramKit\Smtp\Model\Config\Profiles</source_model>
+                    <comment>Optional. Used only if the primary connection fails before a message is submitted. No automatic resend after submission begins.</comment>
+                </field>
+                <field id="log_success" type="select" translate="label comment" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Log accepted submissions</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Failures and standby use are always logged. Entries omit addresses, message content, credentials and server replies.</comment>
+                </field>
+                <field id="check" type="note" translate="label comment" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Check saved routes</label>
+                    <frontend_model>KramKit\Smtp\Block\Adminhtml\Check</frontend_model>
+                    <comment>Run bin/magento kramkit:smtp:check to review all store views offline. Add --store=STORE_CODE --connect to test TLS and authentication without sending an email.</comment>
+                </field>
+            </group>
+            <group id="outbox" translate="label" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Sales Email Outbox</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Queue Eligible Sales Emails</label>
+                    <comment>Opt in to fresh rendering of eligible order, invoice, shipment and credit memo emails. Review pending and uncertain entries under Stores &gt; SMTP Outbox.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="provider_limit" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Relay Attempts per Endpoint per Minute</label>
+                    <comment>Counts outbox attempts across all stores using the same SMTP host and port.</comment>
+                    <validate>required-entry validate-digits validate-number-range number-range-1-10000</validate>
+                </field>
+            </group>
+        </section>
+        <section id="kramkit_smtp_history" translate="label" sortOrder="166" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>SMTP History</label>
+            <tab>kramkit</tab>
+            <resource>KramKit_Smtp::retention</resource>
+            <group id="history" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Delivery Evidence</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Record Transport Observations</label>
+                    <comment>Applies to future observations. Existing observations expire according to retention.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>kramkit_smtp/history/enabled</config_path>
+                </field>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Retention (Days)</label>
+                    <comment>Enter a whole number from 1 to 90. Expired observations are hidden and deleted in bounded cleanup batches.</comment>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-1-90</validate>
+                    <backend_model>KramKit\Smtp\Model\History\RetentionValue</backend_model>
+                    <config_path>kramkit_smtp/history/retention_days</config_path>
+                </field>
+                <field id="link_sales" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Link Sales Orders</label>
+                    <comment>Stores the originating order ID for future observations. Looking up orders also requires Magento sales access.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>kramkit_smtp/history/link_sales</config_path>
+                </field>
+                <field id="recipient_lookup" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable Exact Recipient Lookup</label>
+                    <comment>Indexes To, Cc and Bcc with a keyed digest scoped to the store view. The address is used for the current search and is excluded from saved views and exports.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <config_path>kramkit_smtp/history/recipient_lookup</config_path>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

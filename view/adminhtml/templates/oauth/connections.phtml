@@ -1,0 +1,77 @@
+<?php
+/** @var \KramKit\Smtp\Block\Adminhtml\Oauth\Connections $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$callback = $block->callbackUrl();
+$profiles = $block->profiles();
+?>
+<?php if (!$block->canChange()): ?>
+    <p><?= $escaper->escapeHtml(__('The environment policy blocks OAuth changes.')) ?></p>
+<?php elseif ($callback !== null): ?>
+    <p>
+        <?= $escaper->escapeHtml(__('Register this exact HTTPS redirect URI with your provider.')) ?>
+        <br><code><?= $escaper->escapeHtml($callback) ?></code>
+    </p>
+<?php else: ?>
+    <p><?= $escaper->escapeHtml(__('Configure the canonical HTTPS Admin URL to enable OAuth connections.')) ?></p>
+<?php endif; ?>
+
+<?php if ($profiles === []): ?>
+    <p><?= $escaper->escapeHtml(__('Add a Google Workspace or Microsoft 365 OAuth profile to deployment configuration.')) ?></p>
+<?php else: ?>
+    <p><?= $escaper->escapeHtml(__('After authorization, check the saved SMTP connection to verify that the provider permits SMTP access.')) ?></p>
+    <div class="admin__data-grid-wrap">
+        <table class="data-grid">
+            <caption><?= $escaper->escapeHtml(__('Deployment profiles')) ?></caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Profile')) ?></th>
+                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Provider')) ?></th>
+                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Consent status')) ?></th>
+                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Access token expiry')) ?></th>
+                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Actions')) ?></th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($profiles as $key => $profile): ?>
+                <tr>
+                    <th scope="row"><?= $escaper->escapeHtml($key) ?></th>
+                    <td><?= $escaper->escapeHtml($profile['provider'] === 'google' ? __('Google Workspace') : __('Microsoft 365')) ?></td>
+                    <td><?= $escaper->escapeHtml($block->statusLabel($profile['status'])) ?></td>
+                    <td>
+                        <?php if ($profile['expires_at'] !== null): ?>
+                            <time datetime="<?= $escaper->escapeHtmlAttr(gmdate('c', $profile['expires_at'])) ?>">
+                                <?= $escaper->escapeHtml(gmdate('Y-m-d H:i:s', $profile['expires_at']) . ' UTC') ?>
+                            </time>
+                        <?php else: ?>
+                            <?= $escaper->escapeHtml(__('Unavailable')) ?>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?php if ($block->canChange() && $callback !== null && !in_array($profile['status'], ['configuration', 'storage'], true)): ?>
+                            <?php $connect = $profile['status'] === 'disconnected' ? __('Connect') : __('Reconnect'); ?>
+                            <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkit_smtp/oauth/connect', ['_secure' => true])) ?>">
+                                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                                <input type="hidden" name="profile" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                                <button type="submit" class="action-secondary"
+                                        aria-label="<?= $escaper->escapeHtmlAttr(__('%1 %2', $connect, $key)) ?>">
+                                    <?= $escaper->escapeHtml($connect) ?>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                        <?php if ($block->canChange() && $callback !== null && in_array($profile['status'], ['connected', 'refresh_due', 'refresh_delayed', 'expired', 'provider_configuration', 'reauthorize', 'configuration'], true)): ?>
+                            <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkit_smtp/oauth/disconnect', ['_secure' => true])) ?>">
+                                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                                <input type="hidden" name="profile" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                                <button type="submit" class="action-tertiary"
+                                        aria-label="<?= $escaper->escapeHtmlAttr(__('Disconnect %1', $key)) ?>">
+                                    <?= $escaper->escapeHtml(__('Disconnect')) ?>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>

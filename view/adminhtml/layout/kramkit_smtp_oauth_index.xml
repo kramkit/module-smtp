@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\Smtp\Block\Adminhtml\Oauth\Connections"
+                   name="kramkit.smtp.oauth.connections" template="KramKit_Smtp::oauth/connections.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

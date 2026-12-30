@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_Smtp::history" title="SMTP Delivery History" translate="title" module="KramKit_Smtp"
+             sortOrder="167" parent="Magento_Backend::stores_settings" action="kramkit_smtp/history/index" resource="KramKit_Smtp::history"/>
+        <add id="KramKit_Smtp::recovery" title="SMTP Outbox" translate="title" module="KramKit_Smtp" sortOrder="165"
+             parent="Magento_Backend::stores_settings" action="kramkit_smtp/outbox/index" resource="KramKit_Smtp::recovery"/>
+        <add id="KramKit_Smtp::oauth" title="SMTP OAuth Connections" translate="title"
+             module="KramKit_Smtp" sortOrder="167" parent="Magento_Backend::stores_settings"
+             action="kramkit_smtp/oauth/index" resource="KramKit_Smtp::oauth"/>
+        <add id="KramKit_Smtp::routes" title="SMTP Routes" translate="title" module="KramKit_Smtp" sortOrder="163"
+             parent="Magento_Backend::stores_settings" action="kramkit_smtp/route/index" resource="KramKit_Smtp::config"/>
+        <add id="KramKit_Smtp::profiles" title="SMTP Profiles" translate="title" module="KramKit_Smtp" sortOrder="164"
+             parent="Magento_Backend::stores_settings" action="kramkit_smtp/profile/index" resource="KramKit_Smtp::profiles"/>
+    </menu>
+</config>

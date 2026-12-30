@@ -1,0 +1,79 @@
+.kk-smtp-history-fields {
+    display: grid;
+    gap: 1.2rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+}
+
+.kk-smtp-history-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+.kk-smtp-history-fields :is(input, select) {
+    width: 100%;
+}
+
+.kk-smtp-history-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem 1.2rem;
+    margin-block: 1.2rem;
+}
+
+.kk-smtp-history-tools {
+    border-top: 1px solid #ccc;
+    padding-top: 1.2rem;
+}
+
+.kk-smtp-history-tools form {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.kk-smtp-history-legend {
+    margin-block: 1.6rem;
+}
+
+.kk-smtp-history-legend summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.kk-smtp-history-legend dt {
+    font-weight: 600;
+    margin-top: .8rem;
+}
+
+.kk-smtp-history-legend dd {
+    margin-left: 1rem;
+}
+
+.kk-smtp-history-table {
+    overflow-x: auto;
+}
+
+.kk-smtp-history-table caption {
+    padding: .6rem;
+    text-align: left;
+}
+
+.kk-smtp-history-table td {
+    vertical-align: top;
+}
+
+.kk-smtp-history-table td code {
+    overflow-wrap: anywhere;
+}
+
+.kk-smtp-history-table td p {
+    margin: .5rem 0 0;
+}
+
+.kk-smtp-history-receipts {
+    margin: .5rem 0;
+    padding-left: 1.6rem;
+}

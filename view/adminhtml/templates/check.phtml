@@ -1,0 +1,38 @@
+<?php
+/** @var \KramKit\Smtp\Block\Adminhtml\Check $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$route = $block->getData('route');
+?>
+<div class="kramkit-smtp-check">
+    <p><strong><?= $escaper->escapeHtml($route['store']) ?></strong>
+        · <?= $escaper->escapeHtml($route['mode'] === 'smtp' ? __('KramKit SMTP') : __('Magento transport')) ?>
+    </p>
+    <?php if ($route['mail_disabled']): ?>
+        <p class="message message-warning"><?= $escaper->escapeHtml(__('Magento has disabled outgoing email for this store.')) ?></p>
+    <?php endif; ?>
+    <?php if ($route['status'] === 'invalid_route'): ?>
+        <p class="message message-error"><?= $escaper->escapeHtml(
+            $route['guidance'] ?? __('Review the deployment configuration.')
+        ) ?></p>
+    <?php elseif (!$route['relays']): ?>
+        <p><?= $escaper->escapeHtml(__('Save a primary relay first. You can leave routing disabled during the check.')) ?></p>
+    <?php else: ?>
+        <?php foreach ($route['relays'] as $role => $relay): ?>
+            <p><?= $escaper->escapeHtml($role === 'primary' ? __('Primary') : __('Standby')) ?>
+                · <?= $escaper->escapeHtml($relay['profile']) ?>
+                · <?= $escaper->escapeHtml($relay['security'] === 'implicit' ? __('Implicit TLS') : __('STARTTLS')) ?>
+                · <?= $escaper->escapeHtml(strtoupper($relay['auth'])) ?></p>
+        <?php endforeach; ?>
+        <?php if ($block->getData('can_probe')): ?>
+            <button type="button" class="action-default"
+                    data-mage-init="<?= $escaper->escapeHtmlAttr(json_encode(['KramKit_Smtp/js/check' => [
+                        'url' => $block->getUrl('kramkit_smtp/relay/check'),
+                        'store' => $route['store'],
+                    ]], JSON_THROW_ON_ERROR)) ?>">
+                <?= $escaper->escapeHtml(__('Check saved connections')) ?>
+            </button>
+            <p class="note"><?= $escaper->escapeHtml(__('Checks TLS and sign-in using saved settings. No email is sent.')) ?></p>
+            <div role="status" aria-live="polite" data-role="smtp-result"></div>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>

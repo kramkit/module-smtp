@@ -1,0 +1,98 @@
+<?php
+/** @var \KramKit\Smtp\Block\Adminhtml\Onboarding $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$views = $block->overview->views();
+$conflicts = $block->overview->conflicts();
+$canTest = $block->can('test');
+?>
+<div class="page-main-actions">
+    <?php if ($block->can('profiles')): ?>
+        <a class="action-default" href="<?= $escaper->escapeUrl($block->getUrl('kramkit_smtp/profile/index')) ?>"><?= $escaper->escapeHtml(__('Manage profiles')) ?></a>
+    <?php endif; ?>
+    <a class="action-primary" href="<?= $escaper->escapeUrl($block->getUrl('adminhtml/system_config/edit', ['section' => 'kramkit_smtp'])) ?>"><?= $escaper->escapeHtml(__('Configure routing')) ?></a>
+</div>
+<p><?= $escaper->escapeHtml(__('These saved routes are inspected offline. The second line shows where each setting was defined.')) ?></p>
+<?php if ($conflicts): ?>
+    <p class="message message-warning"><?= $escaper->escapeHtml(__('Review other transport integrations before activation. Found %1.', implode(', ', $conflicts))) ?></p>
+<?php endif; ?>
+<?php if ($canTest && ($pending = $block->preview())): ?>
+    <section>
+        <h2><?= $escaper->escapeHtml(__('Confirm one test message')) ?></h2>
+        <p><?= $escaper->escapeHtml(__('Only the primary relay will be contacted. Confirm within five minutes.')) ?></p>
+        <?php foreach (['store' => __('Store'), 'profile' => __('Profile'), 'endpoint' => __('Server'), 'from' => __('From'),
+                        'to' => __('To'), 'subject' => __('Subject'), 'body' => __('Message')] as $key => $label): ?>
+            <p><strong><?= $escaper->escapeHtml($label) ?></strong> · <?= $escaper->escapeHtml($pending['message'][$key]) ?></p>
+        <?php endforeach; ?>
+        <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/test')) ?>">
+            <?= $block->getBlockHtml('formkey') ?>
+            <input type="hidden" name="nonce" value="<?= $escaper->escapeHtmlAttr($pending['nonce']) ?>"/>
+            <button type="submit" class="action-primary" name="step" value="confirm"><?= $escaper->escapeHtml(__('Send one test')) ?></button>
+            <button type="submit" name="step" value="cancel"><?= $escaper->escapeHtml(__('Cancel')) ?></button>
+        </form>
+    </section>
+<?php endif; ?>
+<table class="data-grid">
+    <thead><tr>
+        <?php foreach ([__('Store view'), __('Route'), __('Primary'), __('Standby'), __('Readiness'), __('Actions')] as $label): ?>
+            <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml($label) ?></th>
+        <?php endforeach; ?>
+    </tr></thead>
+    <tbody>
+    <?php foreach ($views as $view): ?>
+        <tr>
+            <td><strong><?= $escaper->escapeHtml($view['store']) ?></strong></td>
+            <td><?= $escaper->escapeHtml($view['mode'] === 'smtp' ? __('SMTP') : __('Magento transport')) ?>
+                <br/><small><?= $escaper->escapeHtml($view['sources']['enabled']) ?></small></td>
+            <?php foreach (['primary', 'standby'] as $role): ?>
+                <td><?= $escaper->escapeHtml(($view['selection'][$role] ?? '') ?: __('None')) ?>
+                    <br/><small><?= $escaper->escapeHtml($view['sources'][$role]) ?></small></td>
+            <?php endforeach; ?>
+            <td>
+                <?= $escaper->escapeHtml($view['guidance'] ?? match ($view['status']) {
+                    'unconfigured' => __('No saved relay'),
+                    'configured' => __('Profile settings valid'),
+                    default => __('Check settings'),
+                }) ?>
+                <?php if ($view['mail_disabled']): ?><br/><?= $escaper->escapeHtml(__('Mail disabled in this view')) ?><?php endif; ?>
+                <?php if ($view['ambient_disabled']): ?><br/><?= $escaper->escapeHtml(__('Current Magento scope suppresses email')) ?><?php endif; ?>
+                <?php if ($view['policy'] !== 'live'): ?>
+                    <br/><?= $escaper->escapeHtml(match ($view['policy']) {
+                        'cloud' => __('Cloud SMTP egress requires deployment approval'),
+                        'sink' => __('Isolated test sink'),
+                        default => __('Delivery blocked by deployment'),
+                    }) ?>
+                <?php endif; ?>
+            </td>
+            <td>
+                <?php if ($block->can('probe') && $view['relays'] && $view['policy'] === 'live' && $view['store'] !== 'admin'): ?>
+                    <button type="button" data-mage-init="<?= $escaper->escapeHtmlAttr(json_encode(['KramKit_Smtp/js/check' => [
+                        'url' => $block->getUrl('kramkit_smtp/relay/check'), 'store' => $view['store'],
+                    ]], JSON_THROW_ON_ERROR)) ?>"><?= $escaper->escapeHtml(__('Check connection')) ?></button>
+                    <div role="status" data-role="smtp-result"></div>
+                <?php endif; ?>
+                <?php if ($canTest && $view['relays'] && !$view['mail_disabled'] && !$view['ambient_disabled']
+                    && $view['policy'] === 'live' && ($recipients = $block->tests->recipients($view['store']))): ?>
+                    <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('*/*/test')) ?>">
+                        <?= $block->getBlockHtml('formkey') ?>
+                        <input type="hidden" name="store" value="<?= $escaper->escapeHtmlAttr($view['store']) ?>"/>
+                        <label><?= $escaper->escapeHtml(__('Approved test mailbox')) ?>
+                            <select name="to" class="admin__control-select">
+                                <?php foreach ($recipients as $address): ?><option><?= $escaper->escapeHtml($address) ?></option><?php endforeach; ?>
+                            </select>
+                        </label>
+                        <button name="step" value="preview" type="submit"><?= $escaper->escapeHtml(__('Preview test')) ?></button>
+                    </form>
+                <?php endif; ?>
+            </td>
+        </tr>
+    <?php endforeach; ?>
+    </tbody>
+</table>
+<?php if ($canTest): ?>
+    <h2><?= $escaper->escapeHtml(__('My recent test submissions')) ?></h2>
+    <p><?= $escaper->escapeHtml(__('A test requires a mailbox listed in kramkit_smtp/test_recipients for this store. A successful connection check sends no message.')) ?></p>
+    <?php foreach ($block->tests->recent($block->actor()) as $audit): ?>
+        <p><?= $escaper->escapeHtml(__('%1 UTC · Store %2 · %3 · %4', gmdate('Y-m-d H:i:s', (int) $audit['created_at']),
+            $audit['store_id'], $audit['status'], $audit['reference'])) ?></p>
+    <?php endforeach; ?>
+<?php endif; ?>

@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="KramKit_Smtp::config" title="Configure SMTP and Email Delivery" translate="title" sortOrder="165"/>
+                        </resource>
+                        <resource id="KramKit_Smtp::probe" title="Check Saved SMTP Connections" translate="title" sortOrder="166"/>
+                        <resource id="KramKit_Smtp::history" title="Look Up SMTP Delivery History" translate="title" sortOrder="167"/>
+                        <resource id="KramKit_Smtp::export" title="Export SMTP Delivery History" translate="title" sortOrder="168"/>
+                        <resource id="KramKit_Smtp::retention" title="Manage SMTP History Retention" translate="title" sortOrder="169"/>
+                        <resource id="KramKit_Smtp::recovery" title="Manage SMTP Outbox for All Stores" translate="title" sortOrder="167"/>
+                        <resource id="KramKit_Smtp::oauth" title="Manage SMTP OAuth Connections" translate="title" sortOrder="167"/>
+                        <resource id="KramKit_Smtp::profiles" title="Manage Encrypted SMTP Profiles for All Stores" translate="title" sortOrder="171"/>
+                        <resource id="KramKit_Smtp::test" title="Submit Approved SMTP Test Messages" translate="title" sortOrder="172"/>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>
